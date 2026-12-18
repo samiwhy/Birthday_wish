@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Birthday Cake Surprise</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+  <div id="balloons-layer" class="balloons-layer" aria-hidden="true"></div>
+
+  <header class="header">
+    <h1 id="page-heading">Create a Birthday Cake Surprise</h1>
+    <p id="page-subheading">Customize the cake, generate a QR code, and let them blow out the candles &amp; cut a slice.</p>
+  </header>
+
+  <main class="container sender-layout" id="main-container">
+    <!-- Sender Customization Panel -->
+    <section class="card" id="sender-panel" aria-label="Cake customization options">
+      <div class="control-group">
+        <label for="input-name">Recipient Name</label>
+        <input type="text" id="input-name" placeholder="e.g., Alex" maxlength="30" value="Alex" autocomplete="off" />
+      </div>
+
+      <div class="control-group">
+        <label for="input-from">From (Your Name)</label>
+        <input type="text" id="input-from" placeholder="e.g., Sam" maxlength="30" value="Sam" autocomplete="off" />
+      </div>
+
+      <div class="control-group">
+        <label for="input-message">Cake Message</label>
+        <textarea id="input-message" rows="2" maxlength="90">Make a wish and have the happiest birthday ever!</textarea>
+      </div>
+
+      <div class="control-group">
+        <label for="input-candles">
+          <span>Candles</span>
+          <span id="candles-count-label">5</span>
+        </label>
+        <input type="range" id="input-candles" min="1" max="12" value="5" />
+      </div>
+
+      <div class="control-group">
+        <label id="theme-label">Cake Theme</label>
+        <div class="theme-grid" id="theme-grid" role="group" aria-labelledby="theme-label">
+          <button type="button" class="theme-btn active" data-theme="strawberry" aria-label="Strawberry theme" aria-pressed="true" style="background: linear-gradient(135deg, #fda4af, #f43f5e);"><span class="check" aria-hidden="true">✓</span></button>
+          <button type="button" class="theme-btn" data-theme="chocolate" aria-label="Chocolate theme" aria-pressed="false" style="background: linear-gradient(135deg, #a16207, #451a03);"><span class="check" aria-hidden="true">✓</span></button>
+          <button type="button" class="theme-btn" data-theme="vanilla" aria-label="Vanilla Gold theme" aria-pressed="false" style="background: linear-gradient(135deg, #fde68a, #d97706);"><span class="check" aria-hidden="true">✓</span></button>
+          <button type="button" class="theme-btn" data-theme="blueberry" aria-label="Blueberry theme" aria-pressed="false" style="background: linear-gradient(135deg, #93c5fd, #2563eb);"><span class="check" aria-hidden="true">✓</span></button>
+          <button type="button" class="theme-btn" data-theme="matcha" aria-label="Matcha Mint theme" aria-pressed="false" style="background: linear-gradient(135deg, #86efac, #16a34a);"><span class="check" aria-hidden="true">✓</span></button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <label for="input-letter">Secret Birthday Letter (opens after cutting)</label>
+        <textarea id="input-letter" rows="4" maxlength="500" placeholder="Write a personal note that pops up as a gift after they cut the cake..."></textarea>
+      </div>
+
+      <button type="button" class="btn btn-primary btn-full" id="btn-share-qr">
+        Generate Link &amp; QR Code
+      </button>
+    </section>
+
+    <!-- Interactive Cake Stage -->
+    <section class="card stage-card" aria-label="Interactive birthday cake">
+      <div class="from-badge" id="from-badge">A Birthday Surprise from Sam!</div>
+      <h2 class="cake-title" id="cake-title">Happy Birthday, Alex!</h2>
+      <p class="cake-subtitle" id="cake-subtitle">Make a wish and have the happiest birthday ever!</p>
+
+      <div class="cake-stage" id="cake-stage">
+        <div class="knife-icon" id="knife-icon" aria-hidden="true">🔪</div>
+        <div class="candles-row" id="candles-row" role="group" aria-label="Birthday candles"></div>
+        <div class="cake-body" id="cake-body">
+          <div class="tier tier-top">
+            <div class="icing"></div>
+            <div class="sprinkles" aria-hidden="true"></div>
+            <div class="cream-band" aria-hidden="true"></div>
+            <div class="slice-line" aria-hidden="true"></div>
+          </div>
+          <div class="tier tier-bottom">
+            <div class="icing"></div>
+            <div class="sprinkles" aria-hidden="true"></div>
+            <div class="cream-band" aria-hidden="true"></div>
+            <div class="slice-line" aria-hidden="true"></div>
+          </div>
+        </div>
+        <div class="served-slice" aria-hidden="true"></div>
+        <div class="plate" aria-hidden="true"></div>
+      </div>
+
+      <div class="status-msg" id="status-msg" role="status" aria-live="polite">
+        Tap the candles (or use your mic) to blow them out!
+      </div>
+      <div class="mic-status" id="mic-status" aria-live="polite"></div>
+
+      <div class="actions">
+        <button type="button" class="btn btn-primary btn-wide" id="btn-blow">Blow Out Candles</button>
+        <button type="button" class="btn btn-success" id="btn-cut">Cut Cake</button>
+        <button type="button" class="btn btn-secondary" id="btn-mic">Use Mic</button>
+        <button type="button" class="btn btn-secondary" id="btn-light">Light All</button>
+        <button type="button" class="btn btn-secondary" id="btn-music">Play Music</button>
+        <button type="button" class="btn btn-secondary btn-wide hidden" id="btn-create-own">Create Your Own Cake</button>
+      </div>
+
+      <button type="button" class="gift-popup hidden" id="btn-open-gift" aria-label="Open your birthday gift letter">
+        <span class="gift-emoji" aria-hidden="true">🎁</span>
+        <span class="gift-label">Tap to open your gift!</span>
+      </button>
+    </section>
+  </main>
+
+  <!-- QR Share Modal -->
+  <div class="modal-backdrop" id="qr-modal" role="dialog" aria-modal="true" aria-labelledby="qr-modal-title">
+    <div class="modal">
+      <h2 id="qr-modal-title">Share Your Birthday Cake</h2>
+      <p>Send this link or let the birthday person scan the QR code to open their surprise.</p>
+      <div id="qrcode"></div>
+      <label for="share-url" class="hidden">Shareable URL</label>
+      <input type="text" class="share-url" id="share-url" readonly aria-label="Shareable birthday cake URL" />
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" id="btn-copy-link">Copy Link</button>
+        <button type="button" class="btn btn-secondary" id="btn-download-qr">Download QR</button>
+        <button type="button" class="btn btn-success" id="btn-preview-mode">Preview Mode</button>
+        <button type="button" class="btn btn-secondary" id="btn-close-modal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Letter Modal -->
+  <div class="modal-backdrop" id="letter-modal" role="dialog" aria-modal="true" aria-labelledby="letter-modal-title">
+    <div class="modal letter-card">
+      <div class="letter-stamp" aria-hidden="true">💌</div>
+      <h2 id="letter-modal-title">A Letter For You</h2>
+      <p class="letter-greeting" id="letter-greeting">Dear Friend,</p>
+      <div class="letter-body" id="letter-body"></div>
+      <p class="letter-signoff" id="letter-signoff"></p>
+      <button type="button" class="btn btn-primary btn-full" id="btn-close-letter">Close Letter</button>
+    </div>
+  </div>
+</body>
+</html>
